@@ -43,6 +43,11 @@ def generate_launch_description():
   useTerrainMap = LaunchConfiguration('useTerrainMap')
   terrainMapInclRadius = LaunchConfiguration('terrainMapInclRadius')
   sensor_xacro = LaunchConfiguration('sensor_xacro')
+  worldFrame = LaunchConfiguration('worldFrame')
+  sensorFrame = LaunchConfiguration('sensorFrame')
+  stateEstimationTopic = LaunchConfiguration('stateEstimationTopic')
+  registeredScanTopic = LaunchConfiguration('registeredScanTopic')
+  cmdVelTopic = LaunchConfiguration('cmdVelTopic')
 
   declare_sensorOffsetX = DeclareLaunchArgument('sensorOffsetX', default_value='0.0', description='')
   declare_sensorOffsetY = DeclareLaunchArgument('sensorOffsetY', default_value='0.0', description='')
@@ -75,6 +80,13 @@ def generate_launch_description():
   declare_terrainMapInclRadius = DeclareLaunchArgument('terrainMapInclRadius', default_value='0.75', description='half-span (m) of the terrain-map slope estimate')
   declare_sensor_xacro = DeclareLaunchArgument('sensor_xacro', default_value='zed_ray.urdf.xacro',
                                                description='Sensor file in vehicle_simulator/urdf: zed_ray.urdf.xacro or lidar.urdf.xacro')
+  # Defaults keep upstream behavior. The rover-faithful sim (rover_sim package)
+  # moves the simulator's ground truth onto /sim/* in a "world" frame.
+  declare_worldFrame = DeclareLaunchArgument('worldFrame', default_value='map', description='frame of the simulated pose and registered scan')
+  declare_sensorFrame = DeclareLaunchArgument('sensorFrame', default_value='sensor', description='child frame of the simulated pose')
+  declare_stateEstimationTopic = DeclareLaunchArgument('stateEstimationTopic', default_value='/state_estimation', description='where the simulated pose is published')
+  declare_registeredScanTopic = DeclareLaunchArgument('registeredScanTopic', default_value='/registered_scan', description='where the simulated registered scan is published')
+  declare_cmdVelTopic = DeclareLaunchArgument('cmdVelTopic', default_value='/cmd_vel', description='velocity command the simulator follows')
   
   urdf_dir = os.path.join(get_package_share_directory('vehicle_simulator'), 'urdf')
   lidar_description = Command(['xacro', ' ', urdf_dir, '/', sensor_xacro])
@@ -160,8 +172,15 @@ def generate_launch_description():
         'useTerrainMap': useTerrainMap,
         'terrainMapFile': PathJoinSubstitution([os.path.join(get_package_share_directory('vehicle_simulator'), 'mesh'), world_name, 'heightmap.bin']),
         'terrainMapInclRadius': terrainMapInclRadius,
+        'worldFrame': worldFrame,
+        'sensorFrame': sensorFrame,
         'use_sim_time': use_sim_time
       }
+      ],
+      remappings=[
+        ('/state_estimation', stateEstimationTopic),
+        ('/registered_scan', registeredScanTopic),
+        ('/cmd_vel', cmdVelTopic),
       ],
       output='screen'
   )
@@ -206,6 +225,11 @@ def generate_launch_description():
   ld.add_action(declare_useTerrainMap)
   ld.add_action(declare_terrainMapInclRadius)
   ld.add_action(declare_sensor_xacro)
+  ld.add_action(declare_worldFrame)
+  ld.add_action(declare_sensorFrame)
+  ld.add_action(declare_stateEstimationTopic)
+  ld.add_action(declare_registeredScanTopic)
+  ld.add_action(declare_cmdVelTopic)
   ld.add_action(OpaqueFunction(function=declare_world_action, args=[world_name]))
 
   ld.add_action(start_gazebo)

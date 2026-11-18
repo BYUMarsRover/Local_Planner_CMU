@@ -67,6 +67,12 @@ double smoothRateIncl = 0.2;
 double InclFittingThre = 0.2;
 double maxIncl = 30.0;
 
+// Frame names. Rover-faithful sim (rover_sim package) renames these so the
+// ground truth lives in "world"/"sim_sensor" and the rover-side bridges own
+// "map"/"sensor", /state_estimation and /registered_scan.
+string worldFrame = "map";
+string sensorFrame = "sensor";
+
 // Ground-truth terrain (heightmap.bin from dem_to_gazebo.py). While the
 // vehicle is on the map, height and tilt come from it instead of from the
 // lidar-derived /terrain_map, which can't follow steep banks.
@@ -201,7 +207,7 @@ void scanHandler(const sensor_msgs::msg::PointCloud2::ConstSharedPtr scanIn)
   sensor_msgs::msg::PointCloud2 scanData2;
   pcl::toROSMsg(*scanData, scanData2);
   scanData2.header.stamp = rclcpp::Time(static_cast<uint64_t>(odomRecTime * 1e9));
-  scanData2.header.frame_id = "map";
+  scanData2.header.frame_id = worldFrame;
   pubScanPointer->publish(scanData2);
 }
 
@@ -375,6 +381,8 @@ int main(int argc, char** argv)
   nh->declare_parameter<bool>("useTerrainMap", useTerrainMap);
   nh->declare_parameter<string>("terrainMapFile", terrainMapFile);
   nh->declare_parameter<double>("terrainMapInclRadius", terrainMapInclRadius);
+  nh->declare_parameter<string>("worldFrame", worldFrame);
+  nh->declare_parameter<string>("sensorFrame", sensorFrame);
 
   nh->get_parameter("use_gazebo_time", use_gazebo_time);
   nh->get_parameter("cameraOffsetZ", cameraOffsetZ);
@@ -399,6 +407,8 @@ int main(int argc, char** argv)
   nh->get_parameter("useTerrainMap", useTerrainMap);
   nh->get_parameter("terrainMapFile", terrainMapFile);
   nh->get_parameter("terrainMapInclRadius", terrainMapInclRadius);
+  nh->get_parameter("worldFrame", worldFrame);
+  nh->get_parameter("sensorFrame", sensorFrame);
 
   if (useTerrainMap && !terrainMapFile.empty())
   {
@@ -428,13 +438,13 @@ int main(int argc, char** argv)
 
   auto pubVehicleOdom = nh->create_publisher<nav_msgs::msg::Odometry>("/state_estimation", 5);
   nav_msgs::msg::Odometry odomData;
-  odomData.header.frame_id = "map";
-  odomData.child_frame_id = "sensor";
+  odomData.header.frame_id = worldFrame;
+  odomData.child_frame_id = sensorFrame;
 
   auto tfBroadcaster = std::make_unique<tf2_ros::TransformBroadcaster>(*nh);
   tf2::Stamped<tf2::Transform> odomTrans;
   geometry_msgs::msg::TransformStamped transformTfGeom ; 
-  odomTrans.frame_id_ = "map";
+  odomTrans.frame_id_ = worldFrame;
 
   gazebo_msgs::msg::EntityState cameraState;
   cameraState.name = "camera";
@@ -528,7 +538,7 @@ int main(int argc, char** argv)
     odomTrans.setRotation(tf2::Quaternion(geoQuat.x, geoQuat.y, geoQuat.z, geoQuat.w));
     odomTrans.setOrigin(tf2::Vector3(vehicleX, vehicleY, vehicleZ));
     transformTfGeom = tf2::toMsg(odomTrans);
-    transformTfGeom.child_frame_id = "sensor";
+    transformTfGeom.child_frame_id = sensorFrame;
     transformTfGeom.header.stamp = odomTime;
     tfBroadcaster->sendTransform(transformTfGeom);
 
