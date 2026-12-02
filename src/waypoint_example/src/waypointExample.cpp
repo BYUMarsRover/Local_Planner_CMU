@@ -187,14 +187,14 @@ int main(int argc, char** argv)
   
   auto pubWaypoint = nh->create_publisher<geometry_msgs::msg::PointStamped>("/way_point", 5);
   geometry_msgs::msg::PointStamped waypointMsgs;
-  waypointMsgs.header.frame_id = "map";
+  waypointMsgs.header.frame_id = "zed_frame";
   
   auto pubSpeed = nh->create_publisher<std_msgs::msg::Float32>("/speed", 5);
   std_msgs::msg::Float32 speedMsgs;
   
   auto pubBoundary = nh->create_publisher<geometry_msgs::msg::PolygonStamped>("/navigation_boundary", 5);
   geometry_msgs::msg::PolygonStamped boundaryMsgs;
-  boundaryMsgs.header.frame_id = "map";
+  boundaryMsgs.header.frame_id = "zed_frame";
 
   // read waypoints from file
   readWaypointFile();

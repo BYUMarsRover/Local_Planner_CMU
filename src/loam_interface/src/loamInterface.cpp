@@ -84,7 +84,7 @@ private:
     sensor_msgs::msg::PointCloud2 laserCloud2;
     pcl::toROSMsg(*laserCloud, laserCloud2);
     laserCloud2.header.stamp = laserCloudIn->header.stamp;
-    laserCloud2.header.frame_id = "map";
+    laserCloud2.header.frame_id = "zed_frame";
     pubLaserCloud->publish(laserCloud2);
   }
 
@@ -111,26 +111,26 @@ private:
     }
 
     // publish odometry messages
-    odomData.header.frame_id = "map";
-    odomData.child_frame_id = "sensor";
+    odomData.header.frame_id = "zed_frame";
+    odomData.child_frame_id = "zed_pos";
     pubOdometry->publish(odomData);
 
     // publish tf messages
-    odomTrans.frame_id_ = "map";
+    odomTrans.frame_id_ = "zed_frame";
     odomTrans.setRotation(tf2::Quaternion(geoQuat.x, geoQuat.y, geoQuat.z, geoQuat.w));
     odomTrans.setOrigin(tf2::Vector3(odomData.pose.pose.position.x, odomData.pose.pose.position.y, odomData.pose.pose.position.z));
 
     if (sendTF) {
       if (!reverseTF) {
         transformTfGeom = tf2::toMsg(odomTrans);
-        transformTfGeom.child_frame_id = "sensor";
+        transformTfGeom.child_frame_id = "zed_pos";
         transformTfGeom.header.stamp = odom->header.stamp;
         tfBroadcasterPointer->sendTransform(transformTfGeom);
       } 
       else{
         transformTfGeom.transform = tf2::toMsg(odomTrans.inverse());
-        transformTfGeom.header.frame_id = "sensor";
-        transformTfGeom.child_frame_id = "map";
+        transformTfGeom.header.frame_id = "zed_pos";
+        transformTfGeom.child_frame_id = "zed_frame";
         transformTfGeom.header.stamp = odom->header.stamp;
         tfBroadcasterPointer->sendTransform(transformTfGeom);
       }

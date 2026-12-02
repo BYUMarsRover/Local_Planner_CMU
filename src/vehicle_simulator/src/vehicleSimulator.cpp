@@ -69,9 +69,9 @@ double maxIncl = 30.0;
 
 // Frame names. Rover-faithful sim (rover_sim package) renames these so the
 // ground truth lives in "world"/"sim_sensor" and the rover-side bridges own
-// "map"/"sensor", /state_estimation and /registered_scan.
-string worldFrame = "map";
-string sensorFrame = "sensor";
+// "zed_frame"/"zed_pos", /state_estimation and /registered_scan.
+string worldFrame = "zed_frame";
+string sensorFrame = "zed_pos";
 
 // Ground-truth terrain (heightmap.bin from dem_to_gazebo.py). While the
 // vehicle is on the map, height and tilt come from it instead of from the

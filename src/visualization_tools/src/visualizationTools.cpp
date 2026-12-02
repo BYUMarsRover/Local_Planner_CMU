@@ -147,7 +147,7 @@ void odometryHandler(const nav_msgs::msg::Odometry::ConstSharedPtr odom)
   sensor_msgs::msg::PointCloud2 trajectory2;
   pcl::toROSMsg(*trajectory, trajectory2);
   trajectory2.header.stamp = odom->header.stamp;
-  trajectory2.header.frame_id = "map";
+  trajectory2.header.frame_id = "zed_frame";
   pubTrajectoryPtr->publish(trajectory2);
 }
 
@@ -195,7 +195,7 @@ void laserCloudHandler(const sensor_msgs::msg::PointCloud2::ConstSharedPtr laser
     sensor_msgs::msg::PointCloud2 exploredArea2;
     pcl::toROSMsg(*exploredAreaCloud, exploredArea2);
     exploredArea2.header.stamp = laserCloudIn->header.stamp;
-    exploredArea2.header.frame_id = "map";
+    exploredArea2.header.frame_id = "zed_frame";
     pubExploredAreaPtr->publish(exploredArea2);
 
     exploredAreaDisplayCount = 0;
@@ -299,7 +299,7 @@ int main(int argc, char** argv)
     overallMapDisplayCount++;
     if (overallMapDisplayCount >= 100 * overallMapDisplayInterval) {
       overallMap2.header.stamp = rclcpp::Time(static_cast<uint64_t>(systemTime * 1e9));
-      overallMap2.header.frame_id = "map";
+      overallMap2.header.frame_id = "zed_frame";
       pubOverallMap->publish(overallMap2);
 
       overallMapDisplayCount = 0;

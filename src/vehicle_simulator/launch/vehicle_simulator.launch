@@ -82,8 +82,8 @@ def generate_launch_description():
                                                description='Sensor file in vehicle_simulator/urdf: zed_ray.urdf.xacro or lidar.urdf.xacro')
   # Defaults keep upstream behavior. The rover-faithful sim (rover_sim package)
   # moves the simulator's ground truth onto /sim/* in a "world" frame.
-  declare_worldFrame = DeclareLaunchArgument('worldFrame', default_value='map', description='frame of the simulated pose and registered scan')
-  declare_sensorFrame = DeclareLaunchArgument('sensorFrame', default_value='sensor', description='child frame of the simulated pose')
+  declare_worldFrame = DeclareLaunchArgument('worldFrame', default_value='zed_frame', description='frame of the simulated pose and registered scan')
+  declare_sensorFrame = DeclareLaunchArgument('sensorFrame', default_value='zed_pos', description='child frame of the simulated pose')
   declare_stateEstimationTopic = DeclareLaunchArgument('stateEstimationTopic', default_value='/state_estimation', description='where the simulated pose is published')
   declare_registeredScanTopic = DeclareLaunchArgument('registeredScanTopic', default_value='/registered_scan', description='where the simulated registered scan is published')
   declare_cmdVelTopic = DeclareLaunchArgument('cmdVelTopic', default_value='/cmd_vel', description='velocity command the simulator follows')

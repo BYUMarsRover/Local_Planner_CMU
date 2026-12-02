@@ -32,7 +32,7 @@ Visualization Manager:
       Length: 1.5
       Name: Vehicle
       Radius: 0.20000000298023224
-      Reference Frame: vehicle
+      Reference Frame: planner_rover
       Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
@@ -413,7 +413,7 @@ Visualization Manager:
   Enabled: true
   Global Options:
     Background Color: 0; 0; 0
-    Fixed Frame: map
+    Fixed Frame: zed_frame
     Frame Rate: 15
   Name: root
   Tools:
@@ -448,7 +448,7 @@ Visualization Manager:
       Name: Current View
       Near Clip Distance: 0.009999999776482582
       Pitch: 0.7347960472106934
-      Target Frame: vehicle
+      Target Frame: planner_rover
       Value: Orbit (rviz)
       Yaw: 1.3404028415679932
     Saved: ~
